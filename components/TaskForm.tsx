@@ -45,7 +45,7 @@ export function TaskForm({
       </label>
       <label className="block">
         <span className={labelClass}>Area</span>
-        <select name="area" defaultValue={initial?.area ?? 'kitchen'} className={textInputClass}>
+        <select name="area" defaultValue={initial?.area ?? AREAS[0]?.id ?? ''} className={textInputClass}>
           {AREAS.map((area) => (
             <option key={area.id} value={area.id}>
               {area.label}

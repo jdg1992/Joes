@@ -1,6 +1,6 @@
-# Brooklyn Joes cleaning checklist
+# Brooklyn Joes Pizza cleaning checklist
 
-A phone-friendly checklist for the Brooklyn Joes crew. Staff mark opening, daily, closing, and weekly cleaning tasks done with a photo. Managers review the photo, approve it, or send it back with a note. Everyone shares the same list, including from different phones.
+A phone-friendly checklist for the Brooklyn Joes Pizza crew. Staff mark opening, daily, closing, and weekly cleaning tasks done with a photo. Managers review the photo, approve it, or send it back with a note. Everyone shares the same list, including from different phones.
 
 ## Demo sign-ins
 
@@ -32,7 +32,7 @@ Stop the app with Ctrl+C.
 ## How a shift uses it
 
 1. Maya (manager) adds tasks: name, area, instructions, and how often they repeat. She can assign someone, or leave it for anyone on shift.
-2. Opening, daily, and closing tasks show up on every day's list. A weekly task shows up on the weekday she picked (the ice bin is Fridays).
+2. Opening, daily, and closing tasks show up on every day's list. A weekly task shows up on the weekday she picked (the hood and filters are Fridays).
 3. Jordan or Sam opens **Today**, taps a task, takes or chooses a photo, adds an optional note, and taps **Mark complete**. The app records who did it and when.
 4. Maya opens **Review**, looks at the photo, and taps **Approve** or **Send back** with a comment.
 5. A sent-back task returns to the checklist so the crew can do it again with a new photo.
@@ -50,6 +50,18 @@ Due times use the shop clock (`America/New_York` unless you change it):
 A task is overdue only if it is still open after that time. A late photo that is waiting for review counts as done and pending review, not overdue.
 
 Yesterday is already filled in with sample photos so History is not empty. Today starts fresh.
+
+## Change the task list
+
+The example tasks live in one file: `lib/seed-tasks.ts`. Most of them are front of house (counter, drinks, tables, condiments, windows, restrooms, floors, trash). Two kitchen jobs are included: scraping the oven, and a Friday hood cleaning.
+
+When the real list arrives, edit that file only. Areas the crew can choose are at the top of the same file. Then reload the demo:
+
+```bash
+npm run db:reset
+```
+
+Reset deletes checklist history and loads the file again. It also wipes the database named in `DATABASE_URL` if that variable is set.
 
 ## Put it on the internet
 

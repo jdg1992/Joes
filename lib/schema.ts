@@ -12,7 +12,7 @@ export const users = sqliteTable('users', {
 export const taskTemplates = sqliteTable('task_templates', {
   id: text('id').primaryKey(),
   name: text('name').notNull(),
-  area: text('area', { enum: ['kitchen', 'front_of_house', 'restrooms', 'bar'] }).notNull(),
+  area: text('area').notNull(),
   instructions: text('instructions').notNull(),
   frequency: text('frequency', { enum: ['daily', 'opening', 'closing', 'weekly'] }).notNull(),
   weekday: integer('weekday'),
@@ -27,7 +27,7 @@ export const checklistItems = sqliteTable('checklist_items', {
   templateId: text('template_id').notNull(),
   serviceDate: text('service_date').notNull(),
   name: text('name').notNull(),
-  area: text('area', { enum: ['kitchen', 'front_of_house', 'restrooms', 'bar'] }).notNull(),
+  area: text('area').notNull(),
   instructions: text('instructions').notNull(),
   frequency: text('frequency', { enum: ['daily', 'opening', 'closing', 'weekly'] }).notNull(),
   assigneeId: text('assignee_id'),

@@ -23,16 +23,16 @@ test('day counts partition the list and still report the four review numbers', (
 
 test('checklist sort puts redo and overdue work first', () => {
   const sorted = sortChecklist([
-    { name: 'Mop', status: 'approved', overdue: false, frequency: 'closing' },
-    { name: 'Ice', status: 'pending', overdue: false, frequency: 'weekly' },
-    { name: 'Trash', status: 'pending', overdue: true, frequency: 'closing' },
-    { name: 'Counters', status: 'rejected', overdue: false, frequency: 'opening' },
-    { name: 'Espresso', status: 'rejected', overdue: true, frequency: 'opening' },
-    { name: 'Case', status: 'submitted', overdue: false, frequency: 'opening' },
-    { name: 'Floors', status: 'pending', overdue: true, frequency: 'opening' },
+    { name: 'Floors', status: 'approved', overdue: false, frequency: 'closing' },
+    { name: 'Hood', status: 'pending', overdue: false, frequency: 'weekly' },
+    { name: 'Fryer', status: 'pending', overdue: true, frequency: 'closing' },
+    { name: 'Line', status: 'rejected', overdue: false, frequency: 'opening' },
+    { name: 'Oven', status: 'rejected', overdue: true, frequency: 'opening' },
+    { name: 'Mixer', status: 'submitted', overdue: false, frequency: 'opening' },
+    { name: 'Walk-in', status: 'pending', overdue: true, frequency: 'opening' },
   ])
   assert.deepEqual(
     sorted.map((item) => item.name),
-    ['Espresso', 'Counters', 'Floors', 'Trash', 'Ice', 'Case', 'Mop'],
+    ['Oven', 'Line', 'Walk-in', 'Fryer', 'Hood', 'Mixer', 'Floors'],
   )
 })

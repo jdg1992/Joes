@@ -9,9 +9,9 @@
 body {
   min-height: 100dvh;
   background:
-    radial-gradient(900px 420px at 50% -180px, #f6ddc8 0%, transparent 70%),
-    #f3eadf;
-  color: #241910;
+    radial-gradient(900px 420px at 50% -180px, #f8d0c4 0%, transparent 70%),
+    #f6f1e8;
+  color: #1c1210;
   overflow-wrap: break-word;
 }
 
@@ -36,5 +36,5 @@ select {
 }
 
 ::selection {
-  background: #f0c7ae;
+  background: #f4c7bc;
 }

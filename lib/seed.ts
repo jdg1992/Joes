@@ -7,103 +7,13 @@ import { materializeChecklist } from '@/lib/checklist'
 import { getDb } from '@/lib/db'
 import { DEMO_ACCOUNTS } from '@/lib/demo-accounts'
 import { addDays, todayISO, zonedDateTime } from '@/lib/schedule'
+import { SEED_AREAS, SEED_TASKS, type SeedAssignee } from '@/lib/seed-tasks'
 import { activity, appMeta, checklistItems, taskTemplates, users } from '@/lib/schema'
 import { clearLocalUploads, saveJpeg } from '@/lib/storage'
 
-const TEMPLATES = [
-  {
-    id: 'task_espresso',
-    name: 'Wipe espresso machine and steam wands',
-    area: 'kitchen',
-    frequency: 'opening',
-    weekday: null,
-    assigneeId: 'user_jordan',
-    instructions:
-      'Flush the group heads, purge and wipe both steam wands, empty the drip tray, and wipe the machine body dry.',
-  },
-  {
-    id: 'task_counters',
-    name: 'Sanitize prep counters and cutting boards',
-    area: 'kitchen',
-    frequency: 'opening',
-    weekday: null,
-    assigneeId: 'user_sam',
-    instructions:
-      'Spray food-safe sanitizer on counters and boards, wait one minute, then wipe dry. Set aside any board with deep cuts.',
-  },
-  {
-    id: 'task_pastry',
-    name: 'Clean the brew station and pastry case',
-    area: 'front_of_house',
-    frequency: 'opening',
-    weekday: null,
-    assigneeId: 'user_jordan',
-    instructions:
-      'Wipe the brew counter, clean the pastry-case glass inside and out, and clear the pickup shelf.',
-  },
-  {
-    id: 'task_restrooms',
-    name: 'Clean both restrooms',
-    area: 'restrooms',
-    frequency: 'daily',
-    weekday: null,
-    assigneeId: null,
-    instructions:
-      'Restock soap and paper, wipe sinks, mirrors, and seats, mop the floors, and empty the bins.',
-  },
-  {
-    id: 'task_floors',
-    name: 'Sweep and mop the cafe floor',
-    area: 'front_of_house',
-    frequency: 'closing',
-    weekday: null,
-    assigneeId: null,
-    instructions: 'Move the chairs, sweep from the back toward the door, then mop with fresh solution.',
-  },
-  {
-    id: 'task_trash',
-    name: 'Empty trash and recycling',
-    area: 'front_of_house',
-    frequency: 'closing',
-    weekday: null,
-    assigneeId: 'user_sam',
-    instructions: 'Tie the bags, wipe the bin lids, replace the liners, and take the bags to the alley bins.',
-  },
-  {
-    id: 'task_coldcase',
-    name: 'Close the cold case and label leftovers',
-    area: 'kitchen',
-    frequency: 'closing',
-    weekday: null,
-    assigneeId: null,
-    instructions: 'Wrap, label, and date anything worth keeping. Wipe the shelves. Note waste in the log.',
-  },
-  {
-    id: 'task_ice',
-    name: 'Deep-clean the ice bin and scoops',
-    area: 'bar',
-    frequency: 'weekly',
-    weekday: 5,
-    assigneeId: 'user_jordan',
-    instructions: 'Empty the ice, wash the bin and scoops with sanitizer, air dry, then refill. This is the Friday job.',
-  },
-] as const
-
-const NOTES: Record<string, string> = {
-  task_espresso: 'Steam wand was sticky. Wiped it twice and purged again.',
-  task_counters: 'Boards look fine. Sanitizer sat for a full minute.',
-  task_pastry: 'Fingerprints on the bottom of the case glass. Cleaned inside and out.',
-  task_restrooms: 'Paper towels were low. Restocked both rooms and mopped.',
-  task_floors: 'Crumbs under the window seats. Swept, then mopped.',
-  task_trash: 'Alley bins were crowded. Bags are in and the gate is shut.',
-  task_coldcase: 'Labeled the soup and tossed the open oat milk.',
-}
-
-const AREA_COLOR: Record<string, string> = {
-  kitchen: '#6B3A2A',
-  front_of_house: '#C4622D',
-  restrooms: '#3E5C55',
-  bar: '#2A3F66',
+const CREW: Record<SeedAssignee, string> = {
+  jordan: 'user_jordan',
+  sam: 'user_sam',
 }
 
 const DONE_CLOCK: Record<string, { hour: number; minute: number }> = {
@@ -113,24 +23,58 @@ const DONE_CLOCK: Record<string, { hour: number; minute: number }> = {
   weekly: { hour: 15, minute: 0 },
 }
 
-function proofSvg(color: string, variant: number) {
-  const accent = '#F3EADF'
-  const shapes = [
-    `<circle cx="600" cy="430" r="170" fill="${accent}"/><rect x="530" y="250" width="140" height="36" rx="18" fill="${color}"/>`,
-    `<rect x="200" y="300" width="800" height="70" rx="16" fill="${accent}"/><rect x="200" y="430" width="800" height="70" rx="16" fill="${accent}"/><rect x="200" y="560" width="460" height="70" rx="16" fill="${accent}"/>`,
-    `<rect x="360" y="220" width="480" height="460" rx="36" fill="none" stroke="${accent}" stroke-width="28"/><rect x="470" y="360" width="260" height="180" rx="20" fill="${accent}"/>`,
-    `<circle cx="420" cy="450" r="110" fill="${accent}"/><circle cx="780" cy="450" r="110" fill="${accent}"/>`,
-  ]
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="900" viewBox="0 0 1200 900"><rect width="1200" height="900" fill="${color}"/>${shapes[variant % shapes.length]}</svg>`
+function checkSeedList() {
+  const areaIds = new Set<string>(SEED_AREAS.map((area) => area.id))
+  const seen = new Set<string>()
+  for (const task of SEED_TASKS) {
+    if (!/^[a-z0-9_-]{3,40}$/.test(task.id)) {
+      throw new Error(
+        `Task id "${task.id}" should be 3–40 characters of lowercase letters, numbers, and underscores.`,
+      )
+    }
+    if (seen.has(task.id)) throw new Error(`Task id "${task.id}" is listed twice in lib/seed-tasks.ts.`)
+    seen.add(task.id)
+    if (!areaIds.has(task.area)) {
+      throw new Error(`"${task.name}" uses area "${task.area}". Add that id to SEED_AREAS in lib/seed-tasks.ts.`)
+    }
+    if (task.frequency === 'weekly' && (task.weekday == null || task.weekday < 0 || task.weekday > 6)) {
+      throw new Error(`"${task.name}" is weekly and needs a weekday from 0 (Sunday) through 6 (Saturday).`)
+    }
+    if (task.assignee && !CREW[task.assignee]) {
+      throw new Error(`"${task.name}" assignee must be "jordan", "sam", or left off.`)
+    }
+  }
 }
 
-async function proofJpeg(color: string, variant: number) {
-  const svg = Buffer.from(proofSvg(color, variant))
+function xmlEscape(value: string) {
+  return value.replace(/[&<>"']/g, (char) => {
+    const escaped: Record<string, string> = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&apos;' }
+    return escaped[char] ?? char
+  })
+}
+
+function proofSvg(label: string, dateLabel: string) {
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="900" viewBox="0 0 1200 900">
+    <rect width="1200" height="900" fill="#F6F1E8"/>
+    <rect width="1200" height="210" fill="#1C1210"/>
+    <text x="64" y="128" font-family="Georgia, serif" font-size="58" fill="#F6F1E8">Brooklyn Joes Pizza</text>
+    <circle cx="600" cy="470" r="168" fill="#E6C07B"/>
+    <circle cx="600" cy="470" r="138" fill="#C4472A"/>
+    <circle cx="600" cy="470" r="118" fill="#F3E2A8"/>
+    <circle cx="548" cy="430" r="12" fill="#1F6B3A"/>
+    <circle cx="662" cy="454" r="12" fill="#1F6B3A"/>
+    <circle cx="586" cy="530" r="12" fill="#1F6B3A"/>
+    <text x="64" y="760" font-family="Georgia, serif" font-size="48" fill="#1C1210">${xmlEscape(label)}</text>
+    <text x="64" y="820" font-family="sans-serif" font-size="28" fill="#7A5E52">${xmlEscape(dateLabel)}</text>
+  </svg>`
+}
+
+async function proofJpeg(label: string, dateLabel: string) {
   try {
-    return await sharp(svg).jpeg({ quality: 82 }).toBuffer()
+    return await sharp(Buffer.from(proofSvg(label, dateLabel))).jpeg({ quality: 82 }).toBuffer()
   } catch {
     return sharp({
-      create: { width: 1200, height: 900, channels: 3, background: color },
+      create: { width: 1200, height: 900, channels: 3, background: '#9E2B1B' },
     })
       .jpeg({ quality: 82 })
       .toBuffer()
@@ -139,18 +83,20 @@ async function proofJpeg(color: string, variant: number) {
 
 async function approveYesterday(yesterday: string) {
   const db = getDb()
+  const tasks = new Map(SEED_TASKS.map((task) => [task.id, task]))
   const rows = await db.select().from(checklistItems).where(eq(checklistItems.serviceDate, yesterday))
   let crew = 0
-  for (const [index, row] of rows.entries()) {
+  for (const row of rows) {
     if (row.status !== 'pending') continue
-    const jpeg = await proofJpeg(AREA_COLOR[row.area] ?? '#6B3A2A', index)
+    const task = tasks.get(row.templateId)
+    const jpeg = await proofJpeg(task?.proofLabel ?? row.name, `Sample proof · ${row.serviceDate}`)
     const photo = await saveJpeg(`seed-${row.templateId}`, jpeg)
     const clock = DONE_CLOCK[row.frequency] ?? { hour: 12, minute: 0 }
     const completedAt = zonedDateTime(yesterday, clock.hour, clock.minute).getTime()
     const reviewedAt = completedAt + 25 * 60 * 1000
     const completedById = crew % 2 === 0 ? 'user_jordan' : 'user_sam'
     crew += 1
-    const note = NOTES[row.templateId] ?? 'Done on the shift.'
+    const note = task?.sampleNote ?? 'Done on the shift.'
     const updated = await db
       .update(checklistItems)
       .set({
@@ -192,6 +138,7 @@ async function approveYesterday(yesterday: string) {
 }
 
 export async function seedIfEmpty() {
+  checkSeedList()
   const db = getDb()
   const marker = await db.select().from(appMeta).where(eq(appMeta.key, 'seeded')).limit(1)
   if (marker[0]?.value === 'done') return
@@ -219,14 +166,14 @@ export async function seedIfEmpty() {
   await db
     .insert(taskTemplates)
     .values(
-      TEMPLATES.map((template) => ({
-        id: template.id,
-        name: template.name,
-        area: template.area,
-        instructions: template.instructions,
-        frequency: template.frequency,
-        weekday: template.weekday,
-        assigneeId: template.assigneeId,
+      SEED_TASKS.map((task) => ({
+        id: task.id,
+        name: task.name,
+        area: task.area,
+        instructions: task.instructions,
+        frequency: task.frequency,
+        weekday: task.frequency === 'weekly' ? (task.weekday ?? null) : null,
+        assigneeId: task.assignee ? CREW[task.assignee] : null,
         active: 1,
         createdAt: now,
         updatedAt: now,

@@ -16,20 +16,20 @@ const sans = Outfit({
 
 export const metadata: Metadata = {
   title: {
-    default: 'Brooklyn Joes Cleaning',
-    template: '%s · Brooklyn Joes',
+    default: 'Brooklyn Joes Pizza',
+    template: '%s · Brooklyn Joes Pizza',
   },
-  description: 'Daily cleaning checklists, photo proof, and manager sign-off for Brooklyn Joes.',
-  applicationName: 'Brooklyn Joes Cleaning',
+  description: 'Daily cleaning checklists, photo proof, and manager sign-off for Brooklyn Joes Pizza.',
+  applicationName: 'Brooklyn Joes Pizza',
   appleWebApp: {
     capable: true,
-    title: 'Joes Cleaning',
+    title: 'Joes Pizza',
     statusBarStyle: 'black-translucent',
   },
 }
 
 export const viewport: Viewport = {
-  themeColor: '#2A1C14',
+  themeColor: '#1C1210',
   width: 'device-width',
   initialScale: 1,
   viewportFit: 'cover',

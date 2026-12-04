@@ -20,6 +20,7 @@ export default async function TodayPage({
   const { items, stats } = await loadDay(today)
   const activeArea = AREAS.some((item) => item.id === area) ? area : 'all'
   const visible = activeArea === 'all' ? items : items.filter((item) => item.area === activeArea)
+  const areasToday = AREAS.filter((item) => items.some((task) => task.area === item.id))
   const first = user.name.split(' ')[0] || user.name
 
   return (
@@ -42,7 +43,7 @@ export default async function TodayPage({
       )}
       <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1">
         <AreaChip href="/today" label="All" active={activeArea === 'all'} />
-        {AREAS.map((item) => (
+        {areasToday.map((item) => (
           <AreaChip key={item.id} href={`/today?area=${item.id}`} label={item.short} active={activeArea === item.id} />
         ))}
       </div>

@@ -5,13 +5,13 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        ink: '#241910',
-        paper: '#F3EADF',
-        card: '#FFFBF6',
-        line: '#E6D8C8',
-        muted: '#7A6758',
-        caramel: '#9A4518',
-        espresso: '#2A1C14',
+        ink: '#1C1210',
+        paper: '#F6F1E8',
+        card: '#FFFBF7',
+        line: '#E7D5C8',
+        muted: '#7A5E52',
+        caramel: '#9E2B1B',
+        espresso: '#1C1210',
         moss: '#1F6B3A',
         'moss-soft': '#E4F2E8',
         tide: '#1E4D78',
