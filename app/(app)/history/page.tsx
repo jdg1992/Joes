@@ -37,6 +37,7 @@ export default async function HistoryPage({ searchParams }: { searchParams: Prom
       </div>
       <form action="/history" className="flex gap-2">
         <input
+          key={date}
           type="date"
           name="date"
           defaultValue={date}
